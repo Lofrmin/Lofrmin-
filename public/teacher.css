@@ -140,3 +140,41 @@ body.teacher-mode{font-size:1.125rem;color:#30382f;--muted:#586452}
  .teacher-mode .checkin-submit .btn{min-height:68px}
  .teacher-mode .footer{font-size:1rem}
 }
+
+/* First sign-in, class scope and teacher discussion. */
+.teacher-registration{max-width:640px;margin:0 auto;padding:30px 20px 60px}
+.teacher-registration header{margin-bottom:26px}
+.teacher-registration .panel{padding:32px}
+.teacher-registration .field[hidden]{display:none}
+.teacher-registration .btn{width:100%}
+.teacher-registration .page-head{margin-bottom:26px}
+.teacher-registration header .brand{margin:0;padding:0}
+.teacher-mode .teacher-scope-label,.teacher-mode .teacher-preview{color:#69431d;background:#fff2df;border-radius:10px;padding:14px 18px;font-size:1.0625rem;line-height:1.6;margin-bottom:20px;flex-wrap:wrap}
+.teacher-mode .teacher-scope-label{background:#eff5eb;color:#3e5532}
+.teacher-mode .teacher-preview .link{padding:0;min-height:44px;text-decoration:underline}
+.teacher-mode .teacher-peer{border-top:1px solid #e8ede5;padding:16px 24px;gap:14px;flex-wrap:wrap}
+.teacher-mode .teacher-peer strong,.teacher-mode .activity-meta strong,.teacher-mode .lesson-comments strong{overflow-wrap:anywhere}
+.teacher-mode #checkin-form fieldset{padding:0;margin:0;border:none;min-width:0}
+.teacher-mode #checkin-form fieldset[disabled] .photo-action{pointer-events:none;opacity:.65}
+.teacher-mode .lesson-clip{margin-top:12px;font-size:1.0625rem;min-height:52px;flex-direction:row}
+.teacher-mode .lesson-video{display:block;max-width:100%;width:100%;max-height:420px;border-radius:10px;background:#202821;margin:14px 0}
+.teacher-mode .upload-thumb .lesson-video{margin:0;width:110px;height:100px}
+.teacher-mode .lesson-reflection,.teacher-mode .lesson-comments{margin:18px 0;padding:15px 18px;color:#30432b;background:#f2f6ef;line-height:1.75;font-size:1.0625rem;border-radius:10px}
+.teacher-mode .lesson-reflection p,.teacher-mode .lesson-comments p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
+.teacher-mode .lesson-reflection{border-left:4px solid #c6864e;color:#6e4423;background:#fff7ee}
+.teacher-mode .lesson-comments>div+div{border-top:1px solid #dae4d4;padding-top:12px;margin-top:12px}
+.teacher-mode .lesson-comments .between{flex-wrap:wrap;gap:4px}
+.teacher-mode .lesson-comments time{font-size:.9375rem;color:#54674b}
+.teacher-mode .activity-foot [aria-pressed=true]{background:#fff0e6;color:#a14210}
+.teacher-mode .activity-foot [aria-pressed=true] svg{fill:currentColor}
+.teacher-mode .activity-title,.teacher-mode .teacher-scope-label,.teacher-mode .page-head{overflow-wrap:anywhere}
+@media(max-width:700px){
+ .teacher-registration{padding:12px 14px 44px}
+ .teacher-registration header{margin-bottom:14px}
+ .teacher-registration .panel{padding:22px 16px}
+ .teacher-mode .teacher-peer{padding:14px 16px}
+ .teacher-mode .activity-foot button{width:auto;flex:1 1 125px;padding:9px 6px}
+ .teacher-mode .activity-foot>span:first-child{flex-basis:100%}
+ .teacher-mode .lesson-comments,.teacher-mode .lesson-reflection{padding:12px 14px}
+ .teacher-mode .lesson-clip{min-height:56px}
+}

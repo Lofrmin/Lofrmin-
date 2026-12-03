@@ -11,7 +11,7 @@ if(!db.prepare('SELECT id FROM app_state WHERE id=1').get())db.prepare('INSERT I
 let queue=Promise.resolve();
 const store={read:async()=>JSON.parse(db.prepare('SELECT json FROM app_state WHERE id=1').get().json),update(fn){const task=queue.then(async()=>{const s=await store.read();const result=await fn(s);db.prepare('UPDATE app_state SET json=? WHERE id=1').run(JSON.stringify(s));return result});queue=task.catch(()=>{});return task}};
 const media={put:async(id,bytes)=>writeFile(resolve(data,'media',id),bytes)};
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.jpeg':'image/jpeg','.mp4':'video/mp4','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp'};
 const server=http.createServer(async(req,res)=>{
  try{
   const origin='http://'+req.headers.host,url=new URL(req.url,origin);let chunks=[],size=0;for await(const chunk of req){size+=chunk.length;if(size>7*1024*1024){res.writeHead(413);res.end();return}chunks.push(chunk)}
