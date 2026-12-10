@@ -1,0 +1,71 @@
+/* =========================================================
+   项目广场 · 页面级样式
+   依赖 style.css 中的设计令牌与基础组件
+   ========================================================= */
+
+/* ---------- 图标精灵 ---------- */
+.icon-sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ---------- 页面容器 ---------- */
+.content{max-width:1240px;padding:24px 32px 48px}
+.page-head{margin-bottom:24px}
+.page-head h1{font-size:24px;line-height:32px}
+.search-bar{margin-bottom:24px}
+
+/* ---------- 动态列表 ---------- */
+.feed{display:grid;gap:24px;max-width:860px}
+.feed-card{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.feed-card:hover,.feed-card:focus-visible{border-color:var(--color-primary-border);box-shadow:var(--shadow-card-hover);outline:none}
+.feed-card[hidden]{display:none}
+
+.feed-head{display:flex;align-items:center;gap:12px}
+.feed-head>div{min-width:0}
+.feed-head strong{display:block;font-size:14px;line-height:23px;font-weight:500;color:var(--color-text-primary)}
+.feed-head p{margin-top:2px;font-size:12px;line-height:18px;color:var(--color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed-head time{margin-left:auto;flex:none;font-size:12px;line-height:18px;color:var(--color-text-placeholder);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.feed-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:12px;line-height:18px;color:var(--color-text-secondary)}
+.feed-title{margin-top:16px;font-size:18px;line-height:26px;font-weight:600;color:var(--color-text-primary)}
+.feed-text{margin-top:8px;font-size:14px;line-height:23px;color:var(--color-text-secondary);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+.feed-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.feed-media img{width:100%;height:180px;object-fit:cover;border-radius:var(--radius-md);background:var(--color-hover-bg)}
+.feed-media.single{grid-template-columns:1fr}
+.feed-media.single img{height:220px}
+
+.feed-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--color-divider);font-size:12px;line-height:18px;color:var(--color-text-placeholder)}
+.feed-foot .link{margin-left:auto}
+
+.feed-empty{max-width:860px}
+
+/* ---------- 分页 ---------- */
+.pager{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:32px}
+.pager button{height:32px;min-width:32px;padding:0 10px;border:1px solid var(--color-border-strong);border-radius:var(--radius-md);background:#fff;font-size:13px;line-height:1;color:var(--color-text-secondary);font-variant-numeric:tabular-nums}
+.pager button:hover:not(:disabled){border-color:var(--color-border-hover);color:var(--color-text-primary)}
+.pager button.is-active{border-color:var(--color-primary-border);background:var(--color-primary-bg);color:var(--color-primary-text)}
+.pager button:disabled{opacity:.5;cursor:default}
+
+/* ---------- 侧栏滚动 ---------- */
+.sidebar{overflow-y:auto}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1024px){
+  .content{padding:24px 32px 40px}
+  .search-bar .search-box{flex:1 1 100%;max-width:none}
+  .search-bar .search-bar__actions{width:100%;margin-left:0;justify-content:flex-end}
+}
+
+@media (max-width:700px){
+  .content{padding:24px 24px 96px}
+  .page-head h1{font-size:21px;line-height:30px}
+  .search-bar{padding-bottom:12px}
+  .search-box{height:var(--search-height-mobile);max-width:none}
+  .search-scope{display:none}
+  .feed-card{padding:20px}
+  .feed-media{grid-template-columns:1fr}
+  .feed-media img,.feed-media.single img{height:200px}
+  .feed-head time{font-size:11px}
+  .feed-foot{gap:10px}
+  .feed-foot .link{margin-left:0}
+  .pager{margin-top:24px}
+}

@@ -1,20 +1,21 @@
-// Discoverable project information never includes classroom records or private contacts.
+// 项目认领、合作意向与站内寄语：只暴露公开项目信息，不包含课堂记录或联系人隐私。
 const partnerDate=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'});
 const cleanPartnerText=(value,max)=>typeof value==='string'?value.trim().slice(0,max):'';
 function partnerError(message,status=400){throw Object.assign(new Error(message),{status})}
 function discoverProjects(s,user){
  const today=partnerDate();
- const partnerIds=s.sponsors.filter(p=>p.userIds.includes(user.id)).map(p=>p.id);
+ const partnerIds=s.sponsors.filter(p=>(p.userIds||[]).includes(user.id)).map(p=>p.id);
  const active=s.sponsorships.filter(r=>r.active&&(!r.startAt||r.startAt<=today)&&(!r.endAt||r.endAt>=today));
  const own=new Set(active.filter(r=>partnerIds.includes(r.sponsorId)).map(r=>r.classroomId));
  return s.classrooms.filter(c=>!own.has(c.id)).map(c=>{
-  const school=s.schools.find(x=>x.id===c.schoolId),project=s.projects.find(x=>x.id===c.projectId);
-  const claim=s.claims?.find(x=>x.userId===user.id&&x.classroomId===c.id);
+  const school=s.schools.find(x=>x.id===c.schoolId);if(!school)return null;
+  const project=s.projects.find(x=>x.id===c.projectId);
+  const claim=(s.claims||[]).filter(x=>x.userId===user.id&&x.classroomId===c.id).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''))[0];
   return {classroomId:c.id,schoolName:school.name,region:school.region,children:school.children,photo:school.photo,
    projectName:project?.name||c.type,roomName:c.name,type:c.type,
    available:!s.sponsorships.some(r=>r.classroomId===c.id&&r.active&&(!r.endAt||r.endAt>=today)),
    claim:claim?{status:claim.status,kind:claim.kind,createdAt:claim.createdAt}:null};
- });
+ }).filter(Boolean);
 }
 export function partnerData(s,u){
  if(u.role==='staff')return {claims:s.claims||[],greetings:s.greetings||[]};
@@ -24,25 +25,11 @@ export function partnerData(s,u){
 export function partnerRoute(s,u,url,method,b,snapshot,log){
  const path=url.pathname,staff=()=>{if(u.role!=='staff')partnerError('仅工作人员可操作',403)};
  const notice=(userId,title,text)=>s.notifications.unshift({id:crypto.randomUUID(),userId,title,text,createdAt:new Date().toISOString(),read:false});
- if(path==='/api/donor-preview'&&method==='GET'){
-  staff();
-  const sp=s.sponsors.find(p=>p.id===url.searchParams.get('sponsorId'));
-  if(!sp)partnerError('合作方不存在',404);
-  const userId=url.searchParams.get('userId');
-  if(!sp.userIds.length&&!userId){
-   const guest={id:'preview-'+sp.id,name:sp.name,role:'donor',teamIds:[]};
-   const copy={...s,sponsors:s.sponsors.map(p=>p===sp?{...p,userIds:[guest.id]}:p)};
-   return {...snapshot(copy,guest),preview:true};
-  }
-  const donor=s.users.find(d=>d.id===userId&&d.role==='donor'&&sp.userIds.includes(d.id));
-  if(!donor)partnerError('请先绑定对应的捐赠人账号');
-  return {...snapshot(s,donor),preview:true};
- }
  if(method!=='POST')return;
  if(path==='/api/greetings'){
   staff();
   const sp=s.sponsors.find(p=>p.id===b.sponsorId);
-  if(!sp?.userIds.length)partnerError('请先绑定捐赠人账号');
+  if(!sp||!sp.userIds?.length)partnerError('请先绑定捐赠人账号');
   const title=cleanPartnerText(b.title,60),text=cleanPartnerText(b.text,1500);
   if(!title||!text)partnerError('请填写标题和正文');
   const recipients=[...new Set(sp.userIds)];
@@ -71,23 +58,22 @@ export function partnerRoute(s,u,url,method,b,snapshot,log){
   if(!['approved','declined'].includes(result))partnerError('请选择处理结果');
   const donor=s.users.find(d=>d.id===claim.userId&&d.role==='donor'),room=s.classrooms.find(c=>c.id===claim.classroomId);
   if(!donor||!room)partnerError('账号或教室不存在');
-  const label=s.schools.find(x=>x.id===room.schoolId).name+' · '+room.name;
-  const resolveClaim=(c,status,text)=>{
+  const school=s.schools.find(x=>x.id===room.schoolId),label=(school?.name||'学校')+' · '+room.name;
+  const resolve=(c,status,text)=>{
    Object.assign(c,{status,reviewedAt:new Date().toISOString(),actor:u.name});
    notice(c.userId,c.kind+'意向进展',label+'，'+text);
   };
   if(result==='approved'){
    if(!discoverProjects(s,donor).find(x=>x.classroomId===room.id)?.available)partnerError('该项目已有合作安排，请重新核对',409);
-   // Grant access to the applicant only, even when a sponsor has several accounts.
-   let sp=s.sponsors.find(p=>p.userIds.length===1&&p.userIds[0]===donor.id);
+   let sp=s.sponsors.find(p=>p.userIds?.length===1&&p.userIds[0]===donor.id);
    if(!sp){sp={id:crypto.randomUUID(),name:donor.name,userIds:[donor.id]};s.sponsors.push(sp)}
    const date=partnerDate();
    s.sponsorships.push({id:crypto.randomUUID(),sponsorId:sp.id,classroomId:room.id,startAt:date,endAt:'',historyFrom:date,active:true});
    if(!donor.teamIds.includes(room.schoolId))donor.teamIds.push(room.schoolId);
    if(claim.kind==='冠名'){room.namingUnit=sp.name;room.donatedAt=date}
-   resolveClaim(claim,result,'合作已确认。您可以在专属动态中查看合作期间发布的反馈。');
-   for(const other of s.claims.filter(x=>x.status==='pending'&&x.classroomId===room.id))resolveClaim(other,'declined','已有合作安排，感谢您的关注。');
-  }else resolveClaim(claim,result,'本次暂未达成合作，感谢您的关注。');
+   resolve(claim,result,'合作已确认。您可以在专属动态中查看合作期间发布的反馈。');
+   for(const other of s.claims.filter(x=>x.status==='pending'&&x.classroomId===room.id))resolve(other,'declined','已有合作安排，感谢您的关注。');
+  }else resolve(claim,result,'本次暂未达成合作，感谢您的关注。');
   log(s,u,result==='approved'?'确认合作':'暂不合作',donor.name+' · '+label);
   return {ok:true};
  }
